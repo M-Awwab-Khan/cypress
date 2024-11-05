@@ -15,6 +15,13 @@
       "when": 1730823397099,
       "tag": "0001_confused_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1730826127192,
+      "tag": "0002_lucky_tarantula",
+      "breakpoints": true
     }
   ]
 }
