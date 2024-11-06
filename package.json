@@ -14,21 +14,28 @@
         "up": "drizzle-kit up:pg"
     },
     "dependencies": {
+        "autoprefixer": "^10.4.20",
+        "class-variance-authority": "^0.7.0",
+        "clsx": "^2.1.1",
         "dotenv": "^16.4.5",
         "drizzle-orm": "^0.36.0",
+        "lucide-react": "^0.454.0",
         "next": "14.2.16",
+        "next-themes": "^0.4.3",
         "pg": "^8.13.1",
         "postgres": "^3.4.5",
         "react": "^18",
-        "react-dom": "^18"
+        "react-dom": "^18",
+        "tailwind-merge": "^2.5.4",
+        "tailwindcss-animate": "^1.0.7"
     },
     "devDependencies": {
         "@types/node": "^20",
         "@types/react": "^18",
         "@types/react-dom": "^18",
         "drizzle-kit": "^0.27.1",
-        "postcss": "^8",
-        "tailwindcss": "^3.4.1",
+        "postcss": "^8.4.47",
+        "tailwindcss": "^3.4.14",
         "typescript": "^5"
     }
 }
