@@ -13,13 +13,17 @@ export async function actionLoginUser({
 
   // type-casting here for convenience
   // in practice, you should validate your inputs
-  const data = {
-    email: email as string,
-    password:  password as string,
-  }
 
-  const response = await supabase.auth.signInWithPassword(data)
-    return response;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email as string,
+    password: password as string
+  });
+  if (error) {
+    console.log("error while logging in")
+    return { error: "Invalid email or password" };
+  }
+  return { data };
 }
 
 export async function actionSignUpUser({
@@ -30,18 +34,18 @@ export async function actionSignUpUser({
 
   // type-casting here for convenience
   // in practice, you should validate your inputs
-  const data = {
-    email: email as string,
-    password: password as string
-  }
 
-  const response = await supabase.auth.signUp({
-    ...data,
+  const {data, error} = await supabase.auth.signUp({
+    email: email as string,
+    password: password as string,
     options: {
         emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}api/auth/callback`,
     },
   });
-
-  return response;
+   if (error) {
+    console.log("error while signing up")
+    return { error: "User already registered" };
+  }
+  return { data };
 
 }

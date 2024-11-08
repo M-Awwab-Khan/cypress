@@ -41,7 +41,7 @@ const LoginPage = () => {
     const { error } = await actionLoginUser(data);
     if (error) {
       form.reset();
-      setSubmitError(error.message);
+      setSubmitError(error);
       return;
     }
     router.replace("/dashboard");

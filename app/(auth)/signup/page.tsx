@@ -73,7 +73,7 @@ const SignUp = () => {
   const onSubmit = async ({ email, password }: z.infer<typeof FormSchema>) => {
     const { error } = await actionSignUpUser({ email, password });
     if (error) {
-      setSubmitError(error.message);
+      setSubmitError(error);
       form.reset();
       return;
     }
