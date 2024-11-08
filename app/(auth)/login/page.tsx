@@ -5,6 +5,7 @@ import * as z from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormSchema } from "@/lib/types";
+import { actionLoginUser } from "@/lib/actions/auth-actions";
 
 import {
   Form,
@@ -37,17 +38,13 @@ const LoginPage = () => {
   const isLoading = form.formState.isSubmitting;
 
   const onSubmit: SubmitHandler<z.infer<typeof FormSchema>> = async (data) => {
-    try {
-      const { error } = await actionLoginUser(formData);
-      if (error) {
-        form.reset();
-        setSubmitError(error.message);
-        return;
-      }
-      router.replace("/dashboard");
-    } catch (error) {
+    const { error } = await actionLoginUser(data);
+    if (error) {
+      form.reset();
       setSubmitError(error.message);
+      return;
     }
+    router.replace("/dashboard");
   };
 
   return (
