@@ -11,8 +11,15 @@ import { AuthUser } from "@supabase/supabase-js";
 import EmojiPicker from "../global/emoji-picker";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import { FieldValues, useForm } from "react-hook-form";
-import { Subscription } from "@/lib/supabase/supabase.types";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { Subscription, Workspace } from "@/lib/supabase/supabase.types";
+import { CreateWorkspaceFormSchema } from "@/lib/types";
+import { z } from "zod";
+import { v4 } from "uuid";
+import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { createWorkspace } from "@/lib/supabase/queries";
+import { useRouter } from "next/navigation";
 
 interface DashboardSetupProps {
   user: AuthUser;
@@ -29,13 +36,86 @@ const DashboardSetup: React.FC<DashboardSetupProps> = ({
     handleSubmit,
     reset,
     formState: { isSubmitting: isLoading, errors },
-  } = useForm<FieldValues>({
+  } = useForm<z.infer<typeof CreateWorkspaceFormSchema>>({
     mode: "onChange",
     defaultValues: {
       logo: "",
       workspaceName: "",
     },
   });
+  const supabase = createClient();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const onSubmit: SubmitHandler<
+    z.infer<typeof CreateWorkspaceFormSchema>
+  > = async (values) => {
+    const file = values.logo?.[0];
+    let filePath = null;
+    const workspaceUUID = v4();
+
+    if (file) {
+      try {
+        const { data, error } = await supabase.storage
+          .from("workspace-logos")
+          .upload(`workspaceLogo.${workspaceUUID}`, file, {
+            cacheControl: "3600",
+            upsert: true,
+          });
+
+        if (error) {
+          throw new Error("Failed to upload file");
+        }
+
+        filePath = data.path;
+      } catch (error) {
+        console.error(error);
+        toast({
+          variant: "destructive",
+          title: "Error! Could not upload your workspace logo",
+        });
+      }
+    }
+
+    try {
+      const newWorkspace: Workspace = {
+        data: null,
+        createdAt: new Date().toISOString(),
+        iconId: selectedEmoji,
+        id: workspaceUUID,
+        logo: filePath || null,
+        title: values.workspaceName,
+        workspaceOwner: user.id,
+        bannerUrl: "",
+        inTrash: "",
+      };
+
+      const { data, error: createError } = await createWorkspace(newWorkspace);
+      if (createError) {
+        throw new Error("Failed to create workspace");
+      }
+
+      dispatch({
+        type: "ADD_WORKSPACE",
+        payload: { ...newWorkspace, folders: [] },
+      });
+
+      toast({
+        title: "Workspace created successfully!",
+        description: `${newWorkspace.title} has been created successfully`,
+      });
+
+      router.replace(`/dashboard/${newWorkspace.id}`);
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Error! Could not create workspace",
+      });
+    } finally {
+      reset();
+    }
+  };
   return (
     <Card className="w-[800px] h-screen sm:h-auto">
       <CardHeader>
@@ -77,24 +157,22 @@ const DashboardSetup: React.FC<DashboardSetupProps> = ({
               </div>
             </div>
             <div>
-              <Label
-                htmlFor="workspaceName"
-                className="text-sm text-muted-foreground"
-              >
-                Name
+              <Label htmlFor="logo" className="text-sm text-muted-foreground">
+                Workspace Logo
               </Label>
               <Input
                 className="bg-transparent"
-                id="workspaceName"
-                type="text"
+                id="logo"
+                type="file"
+                accept="image/*"
                 placeholder="Workspace Name"
-                disabled={isLoading}
+                disabled={isLoading || subscription?.status !== "active"}
                 {...register("workspaceName", {
                   required: "Workspace name is required",
                 })}
               />
               <small className="text-red-600">
-                {errors.workspaceName?.message?.toString()}
+                {errors.logo?.message?.toString()}
               </small>
             </div>
           </div>
