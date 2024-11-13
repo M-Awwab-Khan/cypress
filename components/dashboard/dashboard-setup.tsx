@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { createWorkspace } from "@/lib/supabase/queries";
 import { useRouter } from "next/navigation";
+import { useAppState } from "@/lib/providers/state-provider";
 
 interface DashboardSetupProps {
   user: AuthUser;
@@ -46,6 +47,7 @@ const DashboardSetup: React.FC<DashboardSetupProps> = ({
   const supabase = createClient();
   const { toast } = useToast();
   const router = useRouter();
+  const { dispatch } = useAppState();
 
   const onSubmit: SubmitHandler<
     z.infer<typeof CreateWorkspaceFormSchema>

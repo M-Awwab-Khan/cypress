@@ -4,6 +4,7 @@ import { DM_Sans } from "next/font/google";
 import { ThemeProvider } from "@/lib/providers/theme-provider";
 import { twMerge } from "tailwind-merge";
 import { Toaster } from "@/components/ui/toaster";
+import AppStateProvider from "@/lib/providers/state-provider";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -21,8 +22,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={twMerge("bg-background", inter.className)}>
         <ThemeProvider attribute={"class"} defaultTheme="dark" enableSystem>
-          {children}
-          <Toaster />
+          <AppStateProvider>
+            {children}
+            <Toaster />
+          </AppStateProvider>
         </ThemeProvider>
       </body>
     </html>
