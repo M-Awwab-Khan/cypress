@@ -1,7 +1,6 @@
 import { prices, subscriptionStatus, users } from '@/migrations/schema';
 import { sql } from 'drizzle-orm';
-import { boolean, foreignKey, integer, jsonb, pgPolicy, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import { ErrorBoundaryHandler } from 'next/dist/client/components/error-boundary';
+import { boolean, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const workspaces = pgTable('workspaces', {
     id: uuid('id').defaultRandom().primaryKey().notNull(),
@@ -69,18 +68,19 @@ export const subscriptions = pgTable("subscriptions", {
     canceledAt: timestamp("canceled_at", { withTimezone: true, mode: 'string' }).default(sql`now()`),
     trialStart: timestamp("trial_start", { withTimezone: true, mode: 'string' }).default(sql`now()`),
     trialEnd: timestamp("trial_end", { withTimezone: true, mode: 'string' }).default(sql`now()`),
-}, (table) => {
-    return {
-        subscriptionsPriceIdFkey: foreignKey({
-            columns: [table.priceId],
-            foreignColumns: [prices.id],
-            name: "subscriptions_price_id_fkey"
-        }),
-        subscriptionsUserIdFkey: foreignKey({
-            columns: [table.userId],
-            foreignColumns: [users.id],
-            name: "subscriptions_user_id_fkey"
-        }),
-        canOnlyViewOwnSubsData: pgPolicy("Can only view own subs data.", { as: "permissive", for: "select", to: ["public"], using: sql`(( SELECT auth.uid() AS uid) = user_id)` }),
-    }
 });
+
+
+export const collaborators = pgTable("collaborators", {
+    id: uuid('id').defaultRandom().primaryKey().notNull(),
+    workspaceId: uuid('workspace_id').notNull().references(() => workspaces.id, {
+        onDelete: 'cascade',
+    }),
+    userId: uuid('user_id').notNull().references(() => users.id, {
+        onDelete: 'cascade',
+    }),
+    createdAt: timestamp('created_at', {
+        withTimezone: true,
+        mode: 'string',
+    }).notNull().defaultNow(),
+})

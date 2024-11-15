@@ -21,5 +21,7 @@ const DashboardPage = async () => {
       </div>
     );
   }
+
+  redirect(`/dashboard/${workspace.id}`);
 };
 export default DashboardPage;

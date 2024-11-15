@@ -12,17 +12,23 @@ import { usePathname } from "next/navigation";
 import { getFiles } from "../supabase/queries";
 
 export type appFoldersType = Folder & { files: File[] | [] };
-export type appWorspaceType = Workspace & { folders: appFoldersType[] | [] };
+export type appWorkspacesType = Workspace & { folders: appFoldersType[] | [] };
 
 interface AppState {
-  workspaces: appWorspaceType[] | [];
+  workspaces: appWorkspacesType[] | [];
 }
 
 type Action =
-  | { type: "SET_WORKSPACES"; payload: appWorspaceType[] | [] }
-  | { type: "ADD_WORKSPACE"; payload: appWorspaceType }
+  | {
+      type: "SET_WORKSPACES";
+      payload: { workspaces: appWorkspacesType[] | [] };
+    }
+  | { type: "ADD_WORKSPACE"; payload: appWorkspacesType }
   | { type: "DELETE_WORKSPACE"; payload: string }
-  | { type: "UPDATE_WORKSPACE"; payload: appWorspaceType }
+  | {
+      type: "UPDATE_WORKSPACE";
+      payload: { workspace: Partial<appWorkspacesType>; workspaceId: string };
+    }
   | {
       type: "SET_FILES";
       payload: { workspaceId: string; files: File[]; folderId: string };
@@ -35,7 +41,7 @@ const initialState: AppState = {
 const appReducer = (state: AppState, action: Action): AppState => {
   switch (action.type) {
     case "SET_WORKSPACES":
-      return { ...state, workspaces: action.payload };
+      return { ...state, workspaces: action.payload.workspaces };
     case "ADD_WORKSPACE":
       return { ...state, workspaces: [...state.workspaces, action.payload] };
     case "DELETE_WORKSPACE":
@@ -48,8 +54,10 @@ const appReducer = (state: AppState, action: Action): AppState => {
     case "UPDATE_WORKSPACE":
       return {
         ...state,
-        workspaces: state.workspaces?.map((workspace) =>
-          workspace.id === action.payload.id ? action.payload : workspace
+        workspaces: state.workspaces.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? { ...workspace, ...action.payload.workspace }
+            : workspace
         ),
       };
     case "SET_FILES":
