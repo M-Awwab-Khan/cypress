@@ -19,6 +19,8 @@ import {
 import { Workspace } from "@/lib/supabase/supabase.types";
 import { useAppState } from "@/lib/providers/state-provider";
 import SelectedWorkspaceItem from "./selectedWorkspaceItem";
+import WorkspaceCreator from "./global/workspace-creator";
+import CustomDialogTrigger from "./global/custom-dialog-trigger";
 
 interface WorkspaceSwitcherProps {
   privateWorkspaces: Workspace[] | [];
@@ -81,31 +83,58 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
                 ))}
               </>
             )}
+
             {!!sharedWorkspaces.length && (
               <>
                 <DropdownMenuSeparator />
-                <SelectedWorkspaceItem
-                  workspace={sharedWorkspaces[0]}
-                  onClick={(workspace) => setActiveWorkspace(workspace)}
-                />
+                <DropdownMenuLabel className="text-xs text-foreground ">
+                  Shared
+                </DropdownMenuLabel>
+                {sharedWorkspaces.map((workspace, index) => (
+                  <SelectedWorkspaceItem
+                    key={workspace.title}
+                    workspace={workspace}
+                    onClick={(workspace) => setActiveWorkspace(workspace)}
+                  />
+                ))}
               </>
             )}
             {!!collaboratingWorkspaces.length && (
               <>
                 <DropdownMenuSeparator />
-                <SelectedWorkspaceItem
-                  workspace={sharedWorkspaces[0]}
-                  onClick={(workspace) => setActiveWorkspace(workspace)}
-                />
+                <DropdownMenuLabel className="text-xs text-foreground ">
+                  Collaborating
+                </DropdownMenuLabel>
+                {collaboratingWorkspaces.map((workspace, index) => (
+                  <SelectedWorkspaceItem
+                    key={workspace.title}
+                    workspace={workspace}
+                    onClick={(workspace) => setActiveWorkspace(workspace)}
+                  />
+                ))}
               </>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2">
-              <div className="flex size-6 items-center justify-center rounded-md border bg-background">
-                <Plus className="size-4" />
+            <CustomDialogTrigger
+              header="Create A Workspace"
+              content={<WorkspaceCreator />}
+              description="Workspaces give you the power to collaborate with others. You can change your workspace privacy settings after creating the workspace too."
+              className="w-full"
+            >
+              <div
+                className="flex
+              transition-all
+              p-2
+              rounded-sm
+              hover:bg-muted
+              justify-center
+              items-center
+              w-full"
+              >
+                <Plus className="w-3 h-3 mr-2" />
+                <span className="text-sm">Create workspace</span>
               </div>
-              <div className="font-medium text-foreground">Add workspace</div>
-            </DropdownMenuItem>
+            </CustomDialogTrigger>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

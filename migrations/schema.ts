@@ -7,130 +7,130 @@ export const subscriptionStatus = pgEnum("subscription_status", ['trialing', 'ac
 
 
 export const folders = pgTable("folders", {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
-    title: text().notNull(),
-    iconId: text("icon_id").notNull(),
-    data: text(),
-    inTrash: text("in_trash"),
-    bannerUrl: text("banner_url"),
-    workspaceId: uuid("workspace_id"),
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
+	title: text().notNull(),
+	iconId: text("icon_id").notNull(),
+	data: text(),
+	inTrash: text("in_trash"),
+	bannerUrl: text("banner_url"),
+	workspaceId: uuid("workspace_id"),
 }, (table) => {
-    return {
-        foldersWorkspaceIdWorkspacesIdFk: foreignKey({
-            columns: [table.workspaceId],
-            foreignColumns: [workspaces.id],
-            name: "folders_workspace_id_workspaces_id_fk"
-        }).onDelete("cascade"),
-    }
+	return {
+		foldersWorkspaceIdWorkspacesIdFk: foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "folders_workspace_id_workspaces_id_fk"
+		}).onDelete("cascade"),
+	}
 });
 
 export const files = pgTable("files", {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
-    title: text().notNull(),
-    iconId: text("icon_id").notNull(),
-    data: text(),
-    inTrash: text("in_trash"),
-    bannerUrl: text("banner_url"),
-    folderId: uuid("folder_id"),
-    workspaceId: uuid("workspace_id"),
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
+	title: text().notNull(),
+	iconId: text("icon_id").notNull(),
+	data: text(),
+	inTrash: text("in_trash"),
+	bannerUrl: text("banner_url"),
+	folderId: uuid("folder_id"),
+	workspaceId: uuid("workspace_id"),
 }, (table) => {
-    return {
-        filesFolderIdFoldersIdFk: foreignKey({
-            columns: [table.folderId],
-            foreignColumns: [folders.id],
-            name: "files_folder_id_folders_id_fk"
-        }).onDelete("cascade"),
-        filesWorkspaceIdWorkspacesIdFk: foreignKey({
-            columns: [table.workspaceId],
-            foreignColumns: [workspaces.id],
-            name: "files_workspace_id_workspaces_id_fk"
-        }).onDelete("cascade"),
-    }
+	return {
+		filesFolderIdFoldersIdFk: foreignKey({
+			columns: [table.folderId],
+			foreignColumns: [folders.id],
+			name: "files_folder_id_folders_id_fk"
+		}).onDelete("cascade"),
+		filesWorkspaceIdWorkspacesIdFk: foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "files_workspace_id_workspaces_id_fk"
+		}).onDelete("cascade"),
+	}
 });
 
 export const workspaces = pgTable("workspaces", {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
-    workspaceOwner: uuid("workspace_owner").notNull(),
-    title: text().notNull(),
-    iconId: text("icon_id").notNull(),
-    data: text(),
-    inTrash: text("in_trash"),
-    logo: text(),
-    bannerUrl: text("banner_url"),
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
+	workspaceOwner: uuid("workspace_owner").notNull(),
+	title: text().notNull(),
+	iconId: text("icon_id").notNull(),
+	data: text(),
+	inTrash: text("in_trash"),
+	logo: text(),
+	bannerUrl: text("banner_url"),
 });
 
 export const users = pgTable("users", {
-    id: uuid().primaryKey().notNull(),
-    fullName: text("full_name"),
-    avatarUrl: text("avatar_url"),
-    billingAddress: jsonb("billing_address"),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }),
-    paymentMethod: jsonb("payment_method"),
-    email: text(),
+	id: uuid().primaryKey().notNull(),
+	fullName: text("full_name"),
+	avatarUrl: text("avatar_url"),
+	billingAddress: jsonb("billing_address"),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }),
+	paymentMethod: jsonb("payment_method"),
+	email: text(),
 }, (table) => {
-    return {
-        usersIdFkey: foreignKey({
-            columns: [table.id],
-            foreignColumns: [table.id],
-            name: "users_id_fkey"
-        }),
-        canUpdateOwnUserData: pgPolicy("Can update own user data.", { as: "permissive", for: "update", to: ["public"], using: sql`(( SELECT auth.uid() AS uid) = id)` }),
-        everyoneCanViewUserData: pgPolicy("Everyone can view user data.", { as: "permissive", for: "select", to: ["public"] }),
-    }
+	return {
+		usersIdFkey: foreignKey({
+			columns: [table.id],
+			foreignColumns: [table.id],
+			name: "users_id_fkey"
+		}),
+		canUpdateOwnUserData: pgPolicy("Can update own user data.", { as: "permissive", for: "update", to: ["public"], using: sql`(( SELECT auth.uid() AS uid) = id)` }),
+		everyoneCanViewUserData: pgPolicy("Everyone can view user data.", { as: "permissive", for: "select", to: ["public"] }),
+	}
 });
 
 export const customers = pgTable("customers", {
-    id: uuid().primaryKey().notNull(),
-    stripeCustomerId: text("stripe_customer_id"),
+	id: uuid().primaryKey().notNull(),
+	stripeCustomerId: text("stripe_customer_id"),
 }, (table) => {
-    return {
-        customersIdFkey: foreignKey({
-            columns: [table.id],
-            foreignColumns: [users.id],
-            name: "customers_id_fkey"
-        }),
-    }
+	return {
+		customersIdFkey: foreignKey({
+			columns: [table.id],
+			foreignColumns: [users.id],
+			name: "customers_id_fkey"
+		}),
+	}
 });
 
 export const products = pgTable("products", {
-    id: text().primaryKey().notNull(),
-    active: boolean(),
-    name: text(),
-    description: text(),
-    image: text(),
-    metadata: jsonb(),
+	id: text().primaryKey().notNull(),
+	active: boolean(),
+	name: text(),
+	description: text(),
+	image: text(),
+	metadata: jsonb(),
 }, (table) => {
-    return {
-        allowPublicReadOnlyAccess: pgPolicy("Allow public read-only access.", { as: "permissive", for: "select", to: ["public"], using: sql`true` }),
-    }
+	return {
+		allowPublicReadOnlyAccess: pgPolicy("Allow public read-only access.", { as: "permissive", for: "select", to: ["public"], using: sql`true` }),
+	}
 });
 
 export const prices = pgTable("prices", {
-    id: text().primaryKey().notNull(),
-    productId: text("product_id"),
-    active: boolean(),
-    description: text(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    unitAmount: bigint("unit_amount", { mode: "number" }),
-    currency: text(),
-    type: pricingType(),
-    interval: pricingPlanInterval(),
-    intervalCount: integer("interval_count"),
-    trialPeriodDays: integer("trial_period_days"),
-    metadata: jsonb(),
+	id: text().primaryKey().notNull(),
+	productId: text("product_id"),
+	active: boolean(),
+	description: text(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	unitAmount: bigint("unit_amount", { mode: "number" }),
+	currency: text(),
+	type: pricingType(),
+	interval: pricingPlanInterval(),
+	intervalCount: integer("interval_count"),
+	trialPeriodDays: integer("trial_period_days"),
+	metadata: jsonb(),
 }, (table) => {
-    return {
-        pricesProductIdFkey: foreignKey({
-            columns: [table.productId],
-            foreignColumns: [products.id],
-            name: "prices_product_id_fkey"
-        }),
-        allowPublicReadOnlyAccess: pgPolicy("Allow public read-only access.", { as: "permissive", for: "select", to: ["public"], using: sql`true` }),
-        pricesCurrencyCheck: check("prices_currency_check", sql`char_length(currency) = 3`),
-    }
+	return {
+		pricesProductIdFkey: foreignKey({
+			columns: [table.productId],
+			foreignColumns: [products.id],
+			name: "prices_product_id_fkey"
+		}),
+		allowPublicReadOnlyAccess: pgPolicy("Allow public read-only access.", { as: "permissive", for: "select", to: ["public"], using: sql`true` }),
+		pricesCurrencyCheck: check("prices_currency_check", sql`char_length(currency) = 3`),
+	}
 });
 
 export const subscriptions = pgTable("subscriptions", {
@@ -149,18 +149,26 @@ export const subscriptions = pgTable("subscriptions", {
     canceledAt: timestamp("canceled_at", { withTimezone: true, mode: 'string' }).default(sql`now()`),
     trialStart: timestamp("trial_start", { withTimezone: true, mode: 'string' }).default(sql`now()`),
     trialEnd: timestamp("trial_end", { withTimezone: true, mode: 'string' }).default(sql`now()`),
+});
+
+
+
+export const collaborators = pgTable("collaborators", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	userId: uuid("user_id").notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }, (table) => {
-    return {
-        subscriptionsPriceIdFkey: foreignKey({
-            columns: [table.priceId],
-            foreignColumns: [prices.id],
-            name: "subscriptions_price_id_fkey"
-        }),
-        subscriptionsUserIdFkey: foreignKey({
-            columns: [table.userId],
-            foreignColumns: [users.id],
-            name: "subscriptions_user_id_fkey"
-        }),
-        canOnlyViewOwnSubsData: pgPolicy("Can only view own subs data.", { as: "permissive", for: "select", to: ["public"], using: sql`(( SELECT auth.uid() AS uid) = user_id)` }),
-    }
+	return {
+		collaboratorsUserIdUsersIdFk: foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "collaborators_user_id_users_id_fk"
+		}).onDelete("cascade"),
+		collaboratorsWorkspaceIdWorkspacesIdFk: foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "collaborators_workspace_id_workspaces_id_fk"
+		}).onDelete("cascade"),
+	}
 });

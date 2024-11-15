@@ -18,11 +18,13 @@ const SelectedWorkspaceItem: React.FC<SelectedWorkspaceItemProps> = ({
 
   useEffect(() => {
     const fetchLogo = () => {
-      const supabase = createClient();
-      const path = supabase.storage
-        .from("workspace-logos")
-        .getPublicUrl(workspace.logo)?.data.publicUrl;
-      setLogo(path);
+      if (workspace.logo) {
+        const supabase = createClient();
+        const path = supabase.storage
+          .from("workspace-logos")
+          .getPublicUrl(workspace.logo)?.data.publicUrl;
+        setLogo(path);
+      }
     };
 
     fetchLogo();
@@ -31,7 +33,7 @@ const SelectedWorkspaceItem: React.FC<SelectedWorkspaceItemProps> = ({
   return (
     <Link href={`/workspace/${workspace.id}`}>
       <div
-        className="flex items-center p-2 rounded-sm hover:bg-gray-600"
+        className="flex items-center p-2 rounded-sm hover:bg-muted"
         onClick={() => onClick && onClick(workspace)}
       >
         {logo ? (
@@ -45,7 +47,7 @@ const SelectedWorkspaceItem: React.FC<SelectedWorkspaceItemProps> = ({
         ) : (
           <div className="w-8 h-8 bg-gray-200 rounded-sm"></div>
         )}
-        <span className="ml-4 font-medium">{workspace.title}</span>
+        <span className="ml-4 text-sm">{workspace.title}</span>
       </div>
     </Link>
   );

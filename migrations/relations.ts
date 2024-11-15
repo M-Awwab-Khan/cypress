@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm/relations";
-import { workspaces, folders, files, usersInAuth, users, customers, products, prices, subscriptions } from "./schema";
+import { workspaces, folders, files, usersInAuth, users, customers, products, prices, collaborators } from "./schema";
 
 export const foldersRelations = relations(folders, ({one, many}) => ({
 	workspace: one(workspaces, {
@@ -12,6 +12,7 @@ export const foldersRelations = relations(folders, ({one, many}) => ({
 export const workspacesRelations = relations(workspaces, ({many}) => ({
 	folders: many(folders),
 	files: many(files),
+	collaborators: many(collaborators),
 }));
 
 export const filesRelations = relations(files, ({one}) => ({
@@ -25,17 +26,17 @@ export const filesRelations = relations(files, ({one}) => ({
 	}),
 }));
 
-export const usersRelations = relations(users, ({one}) => ({
+export const usersRelations = relations(users, ({one, many}) => ({
 	usersInAuth: one(usersInAuth, {
 		fields: [users.id],
 		references: [usersInAuth.id]
 	}),
+	collaborators: many(collaborators),
 }));
 
 export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
 	users: many(users),
 	customers: many(customers),
-	subscriptions: many(subscriptions),
 }));
 
 export const customersRelations = relations(customers, ({one}) => ({
@@ -45,25 +46,24 @@ export const customersRelations = relations(customers, ({one}) => ({
 	}),
 }));
 
-export const pricesRelations = relations(prices, ({one, many}) => ({
+export const pricesRelations = relations(prices, ({one}) => ({
 	product: one(products, {
 		fields: [prices.productId],
 		references: [products.id]
 	}),
-	subscriptions: many(subscriptions),
 }));
 
 export const productsRelations = relations(products, ({many}) => ({
 	prices: many(prices),
 }));
 
-export const subscriptionsRelations = relations(subscriptions, ({one}) => ({
-	price: one(prices, {
-		fields: [subscriptions.priceId],
-		references: [prices.id]
+export const collaboratorsRelations = relations(collaborators, ({one}) => ({
+	user: one(users, {
+		fields: [collaborators.userId],
+		references: [users.id]
 	}),
-	usersInAuth: one(usersInAuth, {
-		fields: [subscriptions.userId],
-		references: [usersInAuth.id]
+	workspace: one(workspaces, {
+		fields: [collaborators.workspaceId],
+		references: [workspaces.id]
 	}),
 }));
