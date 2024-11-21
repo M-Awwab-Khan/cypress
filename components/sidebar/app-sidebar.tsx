@@ -13,11 +13,12 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { NavFavorites } from "@/components/nav-favorites";
-import { NavMain } from "@/components/nav-main";
-import { NavSecondary } from "@/components/nav-secondary";
-import { NavWorkspaces } from "@/components/nav-workspaces";
-import { WorkspaceSwitcher } from "@/components/workspace-switcher";
+import { NavFavorites } from "@/components/sidebar/nav-favorites";
+import { NavMain } from "@/components/sidebar/nav-main";
+import { NavSecondary } from "@/components/sidebar/nav-secondary";
+import { NavWorkspaces } from "@/components/sidebar/nav-workspaces";
+import { WorkspaceSwitcher } from "@/components/sidebar/workspace-switcher";
+import PlanUsage from "@/components/sidebar/plan-usage";
 import {
   Sidebar,
   SidebarContent,
@@ -306,6 +307,11 @@ export const AppSidebar = async ({ params, ...props }: AppSidebarProps) => {
             ...collaboratingWorkspaces,
             ...sharedWorkspaces,
           ].find((workspace) => workspace.id === params.workspaceId)}
+        />
+
+        <PlanUsage
+          foldersLength={workspaceFolderData?.length || 0}
+          subscription={subscriptionData}
         />
 
         {/* <NavMain items={data.navMain} /> */}

@@ -19,8 +19,8 @@ import {
 import { Workspace } from "@/lib/supabase/supabase.types";
 import { useAppState } from "@/lib/providers/state-provider";
 import SelectedWorkspaceItem from "./selectedWorkspaceItem";
-import WorkspaceCreator from "./global/workspace-creator";
-import CustomDialogTrigger from "./global/custom-dialog-trigger";
+import WorkspaceCreator from "../global/workspace-creator";
+import CustomDialogTrigger from "../global/custom-dialog-trigger";
 
 interface WorkspaceSwitcherProps {
   privateWorkspaces: Workspace[] | [];
