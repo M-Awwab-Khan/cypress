@@ -47,6 +47,7 @@ const PlanUsage: React.FC<PlanUsageProps> = ({
         justify-between
         w-full
         items-center
+        text-sm
         "
             >
               <div>Free Plan</div>
