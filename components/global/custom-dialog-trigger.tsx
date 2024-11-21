@@ -33,6 +33,7 @@ const CustomDialogTrigger: React.FC<CustomDialogTriggerProps> = ({
         sm:h-[440px]
         w-full
         overflow-y-auto
+        scrollbar
       "
       >
         <DialogHeader>

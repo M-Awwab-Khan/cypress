@@ -32,6 +32,26 @@ type Action =
   | {
       type: "SET_FILES";
       payload: { workspaceId: string; files: File[]; folderId: string };
+    }
+  | {
+      type: "SET_FOLDERS";
+      payload: { workspaceId: string; folders: appFoldersType[] | [] };
+    }
+  | {
+      type: "ADD_FOLDER";
+      payload: { workspaceId: string; folder: appFoldersType };
+    }
+  | {
+      type: "DELETE_FOLDER";
+      payload: { workspaceId: string; folderId: string };
+    }
+  | {
+      type: "UPDATE_FOLDER";
+      payload: {
+        workspaceId: string;
+        folderId: string;
+        folder: Partial<appFoldersType>;
+      };
     };
 
 const initialState: AppState = {
@@ -71,6 +91,38 @@ const appReducer = (state: AppState, action: Action): AppState => {
                   folder.id === action.payload.folderId
                     ? { ...folder, files: action.payload.files }
                     : folder
+                ),
+              }
+            : workspace
+        ),
+      };
+    case "SET_FOLDERS":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: action.payload.folders.sort(
+                  (a, b) =>
+                    new Date(a.createdAt).getTime() -
+                    new Date(b.createdAt).getTime()
+                ),
+              }
+            : workspace
+        ),
+      };
+    case "ADD_FOLDER":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: [...workspace.folders, action.payload.folder].sort(
+                  (a, b) =>
+                    new Date(a.createdAt).getTime() -
+                    new Date(b.createdAt).getTime()
                 ),
               }
             : workspace

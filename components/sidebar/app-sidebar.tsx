@@ -13,7 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { NavFavorites } from "@/components/sidebar/nav-favorites";
+import { NavFolders } from "@/components/sidebar/nav-folders";
 import { NavMain } from "@/components/sidebar/nav-main";
 import { NavSecondary } from "@/components/sidebar/nav-secondary";
 import { NavWorkspaces } from "@/components/sidebar/nav-workspaces";
@@ -296,7 +296,7 @@ export const AppSidebar = async ({ params, ...props }: AppSidebarProps) => {
       getSharedWorkspaces(user.id),
     ]);
   return (
-    <Sidebar className="border-r-0 bg-background">
+    <Sidebar className="border-r-0 bg-background p-2" {...props}>
       <SidebarHeader>
         <WorkspaceSwitcher
           privateWorkspaces={privateWorkspaces}
@@ -314,13 +314,17 @@ export const AppSidebar = async ({ params, ...props }: AppSidebarProps) => {
           subscription={subscriptionData}
         />
 
-        {/* <NavMain items={data.navMain} /> */}
+        <NavMain />
       </SidebarHeader>
-      {/* <SidebarContent>
-        <NavFavorites favorites={data.favorites} />
-        <NavWorkspaces workspaces={data.workspaces} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
-      </SidebarContent> */}
+      <SidebarContent className="scrollbar">
+        <NavFolders
+          favorites={data.favorites}
+          workspaceFolders={workspaceFolderData || []}
+          workspaceId={params.workspaceId}
+        />
+        <NavSecondary className="mt-auto" />
+      </SidebarContent>
+      {/* <NavWorkspaces workspaces={data.workspaces} /> */}
       <SidebarRail />
     </Sidebar>
   );

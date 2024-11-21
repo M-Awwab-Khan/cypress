@@ -119,7 +119,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
               header="Create A Workspace"
               content={<WorkspaceCreator />}
               description="Workspaces give you the power to collaborate with others. You can change your workspace privacy settings after creating the workspace too."
-              className="w-full"
+              className="w-full scrollbar"
             >
               <div
                 className="flex

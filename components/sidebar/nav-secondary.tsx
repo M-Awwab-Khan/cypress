@@ -1,6 +1,12 @@
-import React from "react"
-import { type LucideIcon } from "lucide-react"
-
+import React from "react";
+import { type LucideIcon } from "lucide-react";
+import {
+  Blocks,
+  Calendar,
+  MessageCircleQuestion,
+  Settings2,
+  Trash2,
+} from "lucide-react";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,24 +14,41 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
+const navSecondary = [
+  {
+    title: "Calendar",
+    url: "#",
+    icon: Calendar,
+  },
+  {
+    title: "Settings",
+    url: "#",
+    icon: Settings2,
+  },
+  {
+    title: "Templates",
+    url: "#",
+    icon: Blocks,
+  },
+  {
+    title: "Trash",
+    url: "#",
+    icon: Trash2,
+  },
+  {
+    title: "Help",
+    url: "#",
+    icon: MessageCircleQuestion,
+  },
+];
 
-export function NavSecondary({
-  items,
-  ...props
-}: {
-  items: {
-    title: string
-    url: string
-    icon: LucideIcon
-    badge?: React.ReactNode
-  }[]
-} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+export function NavSecondary({ ...props }) {
   return (
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
-          {items.map((item) => (
+          {navSecondary.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild>
                 <a href={item.url}>
@@ -39,5 +62,5 @@ export function NavSecondary({
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
-  )
+  );
 }

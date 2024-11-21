@@ -8,7 +8,7 @@ export const subscriptionStatus = pgEnum("subscription_status", ['trialing', 'ac
 
 export const folders = pgTable("folders", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	title: text().notNull(),
 	iconId: text("icon_id").notNull(),
 	data: text(),
@@ -27,7 +27,7 @@ export const folders = pgTable("folders", {
 
 export const files = pgTable("files", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	title: text().notNull(),
 	iconId: text("icon_id").notNull(),
 	data: text(),
@@ -52,7 +52,7 @@ export const files = pgTable("files", {
 
 export const workspaces = pgTable("workspaces", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	workspaceOwner: uuid("workspace_owner").notNull(),
 	title: text().notNull(),
 	iconId: text("icon_id").notNull(),
@@ -150,8 +150,6 @@ export const subscriptions = pgTable("subscriptions", {
     trialStart: timestamp("trial_start", { withTimezone: true, mode: 'string' }).default(sql`now()`),
     trialEnd: timestamp("trial_end", { withTimezone: true, mode: 'string' }).default(sql`now()`),
 });
-
-
 
 export const collaborators = pgTable("collaborators", {
 	id: uuid().defaultRandom().primaryKey().notNull(),

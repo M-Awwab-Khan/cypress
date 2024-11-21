@@ -1,26 +1,52 @@
-"use client"
+"use client";
 
-import { type LucideIcon } from "lucide-react"
-
+import { type LucideIcon } from "lucide-react";
+import {
+  Blocks,
+  Calendar,
+  Home,
+  Inbox,
+  MessageCircleQuestion,
+  Search,
+  Settings2,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
-export function NavMain({
-  items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon: LucideIcon
-    isActive?: boolean
-  }[]
-}) {
+const navMain = [
+  {
+    title: "Search",
+    url: "#",
+    icon: Search,
+  },
+  {
+    title: "Ask AI",
+    url: "#",
+    icon: Sparkles,
+  },
+  {
+    title: "Home",
+    url: "#",
+    icon: Home,
+    isActive: true,
+  },
+  {
+    title: "Inbox",
+    url: "#",
+    icon: Inbox,
+    badge: "10",
+  },
+];
+
+export function NavMain() {
   return (
     <SidebarMenu>
-      {items.map((item) => (
+      {navMain.map((item) => (
         <SidebarMenuItem key={item.title}>
           <SidebarMenuButton asChild isActive={item.isActive}>
             <a href={item.url}>
@@ -31,5 +57,5 @@ export function NavMain({
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
-  )
+  );
 }

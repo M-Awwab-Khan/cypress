@@ -173,3 +173,13 @@ export const addCollaborators = async (users: User[], workspaceId: string) => {
       await db.insert(collaborators).values({ workspaceId, userId: user.id });
   });
 };
+
+export const createFolder = async (folder: Folder) => {
+    try {
+        const response = await db.insert(folders).values(folder);
+        return {data: null, error: null};
+    } catch (error) {
+        console.log(error);
+        return {data: null, error: 'Error'};
+    }
+};
