@@ -9,14 +9,19 @@ import {
   SidebarMenuButton,
   SidebarMenuAction,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "../ui/sidebar";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/lib/providers/state-provider";
 import EmojiPicker from "../global/emoji-picker";
-import { updateFolder } from "@/lib/supabase/queries";
 import { useToast } from "@/hooks/use-toast";
 import clsx from "clsx";
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
+import { v4 } from "uuid";
+import { createFile, updateFile, updateFolder } from "@/lib/supabase/queries";
+import { File } from "@/lib/supabase/supabase.types";
 
 interface DropdownProps {
   title: string;
@@ -63,6 +68,20 @@ export const Dropdown: React.FC<DropdownProps> = ({
         },
       });
     }
+    if (fId?.length === 2 && listType === "file") {
+      toast({ title: "Success", description: "File title changed." });
+      await updateFile({ title: localTitle }, fId[1]);
+
+      dispatch({
+        type: "UPDATE_FILE",
+        payload: {
+          file: { title: localTitle },
+          folderId: fId[0],
+          fileId: fId[1],
+          workspaceId,
+        },
+      });
+    }
   };
 
   const navigatePage = (id: string, listType: string) => {
@@ -99,6 +118,66 @@ export const Dropdown: React.FC<DropdownProps> = ({
         });
       }
     }
+    if (listType === "file") {
+      const fId = id.split(" ");
+      dispatch({
+        type: "UPDATE_FILE",
+        payload: {
+          workspaceId,
+          folderId: fId[0],
+          fileId: fId[1],
+          file: { iconId: selectedEmoji },
+        },
+      });
+      const { data, error } = await updateFile(
+        { iconId: selectedEmoji },
+        fId[1]
+      );
+      if (error) {
+        toast({
+          title: "Error",
+          variant: "destructive",
+          description: "Could not update the emoji for this file",
+        });
+      } else {
+        toast({
+          title: "Success",
+          description: "Update emoji for the file",
+        });
+      }
+    }
+  };
+
+  const addNewFile = async () => {
+    if (!workspaceId) return;
+    const newFile: File = {
+      folderId: id,
+      data: null,
+      createdAt: new Date().toISOString(),
+      inTrash: null,
+      title: "Untitled",
+      iconId: "📄",
+      id: v4(),
+      workspaceId,
+      bannerUrl: "",
+    };
+    dispatch({
+      type: "ADD_FILE",
+      payload: { file: newFile, folderId: id, workspaceId },
+    });
+    const { data, error } = await createFile(newFile);
+    if (error) {
+      toast({
+        title: "Error",
+        variant: "destructive",
+        description: "Could not create a file",
+      });
+    } else {
+      toast({
+        title: "Success",
+        description: "File created.",
+      });
+    }
   };
   return (
     <Collapsible key={title}>
@@ -108,7 +187,11 @@ export const Dropdown: React.FC<DropdownProps> = ({
             className="cursor-pointer"
             onClick={() => navigatePage(id, listType)}
           >
-            <div className="flex gap-2 left-4 relative">
+            <div
+              className={clsx("flex gap-2 relative", {
+                "left-4": listType === "folder",
+              })}
+            >
               <span className="hover:bg-sidebar-background">
                 <EmojiPicker getValue={handleEmojiChange}>{iconId}</EmojiPicker>
               </span>
@@ -131,20 +214,43 @@ export const Dropdown: React.FC<DropdownProps> = ({
             </div>
           </div>
         </SidebarMenuButton>
-        <CollapsibleTrigger asChild>
-          <SidebarMenuAction
-            className="left-0 text-sidebar-accent-foreground data-[state=open]:rotate-90"
-            showOnHover
-          >
-            <ChevronRight />
-          </SidebarMenuAction>
-        </CollapsibleTrigger>
+        {listType === "folder" && (
+          <CollapsibleTrigger asChild>
+            <SidebarMenuAction
+              className="left-0 text-sidebar-accent-foreground data-[state=open]:rotate-90"
+              showOnHover
+            >
+              <ChevronRight />
+            </SidebarMenuAction>
+          </CollapsibleTrigger>
+        )}
         <SidebarMenuAction showOnHover>
           <Trash2 />
         </SidebarMenuAction>
-        <SidebarMenuAction className="right-7" showOnHover>
-          <PlusIcon />
-        </SidebarMenuAction>
+        {listType === "folder" && (
+          <SidebarMenuAction className="right-7" showOnHover>
+            <PlusIcon onClick={addNewFile} />
+          </SidebarMenuAction>
+        )}
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {state.workspaces
+              .find((w) => w.id === workspaceId)
+              ?.folders.find((f) => f.id === id)
+              ?.files.map((file) => (
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton asChild>
+                    <Dropdown
+                      title={file.title}
+                      iconId={file.iconId}
+                      listType="file"
+                      id={`${id} ${file.id}`}
+                    />
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
       </SidebarMenuItem>
     </Collapsible>
   );

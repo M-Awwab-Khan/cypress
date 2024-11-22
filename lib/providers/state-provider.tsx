@@ -61,6 +61,14 @@ type Action =
         fileId: string;
         file: Partial<File>;
       };
+    }
+  | {
+      type: "ADD_FILE";
+      payload: {
+        workspaceId: string;
+        folderId: string;
+        file: File;
+      };
     };
 
 const initialState: AppState = {
@@ -169,6 +177,25 @@ const appReducer = (state: AppState, action: Action): AppState => {
                             ? { ...file, ...action.payload.file }
                             : file
                         ),
+                      }
+                    : folder
+                ),
+              }
+            : workspace
+        ),
+      };
+    case "ADD_FILE":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: workspace.folders?.map((folder) =>
+                  folder.id === action.payload.folderId
+                    ? {
+                        ...folder,
+                        files: [...folder.files, action.payload.file],
                       }
                     : folder
                 ),

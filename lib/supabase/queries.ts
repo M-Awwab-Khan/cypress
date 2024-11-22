@@ -193,3 +193,23 @@ export const updateFolder = async (folder: Partial<Folder>, id: string) => {
         return {data: null, error: 'Error'};
     }
 }
+
+export const createFile = async (file: File) => {
+    try {
+        const response = await db.insert(files).values(file);
+        return {data: null, error: null};
+    } catch (error) {
+        console.log(error);
+        return {data: null, error: 'Error'};
+    }
+}
+
+export const updateFile = async (file: Partial<File>, id: string) => {
+    try {
+       const response = await db.update(files).set(file).where(eq(files.id, id));
+         return {data: null, error: null};
+    } catch (error) {
+        console.log(error);
+        return {data: null, error: 'Error'};
+    }
+}
