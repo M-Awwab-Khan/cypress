@@ -122,15 +122,17 @@ export function NavFolders({
         />
       </div>
       <SidebarMenu className="scrollbar">
-        {folders.map((folder) => (
-          <Dropdown
-            key={folder.id}
-            title={folder.title}
-            listType="folder"
-            id={folder.id}
-            iconId={folder.iconId}
-          />
-        ))}
+        {folders
+          .filter((folder) => !folder.inTrash)
+          .map((folder) => (
+            <Dropdown
+              key={folder.id}
+              title={folder.title}
+              listType="folder"
+              id={folder.id}
+              iconId={folder.iconId}
+            />
+          ))}
         <SidebarMenuItem>
           <SidebarMenuButton className="text-sidebar-foreground/70">
             <MoreHorizontal />

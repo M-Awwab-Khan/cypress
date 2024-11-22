@@ -22,6 +22,7 @@ import React, { useState } from "react";
 import { v4 } from "uuid";
 import { createFile, updateFile, updateFolder } from "@/lib/supabase/queries";
 import { File } from "@/lib/supabase/supabase.types";
+import { useSupabaseUser } from "@/lib/providers/supabase-user-provider";
 
 interface DropdownProps {
   title: string;
@@ -41,6 +42,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
+  const { user } = useSupabaseUser();
 
   const handleDoubleClick = () => {
     setIsEditing(true);
@@ -179,6 +181,66 @@ export const Dropdown: React.FC<DropdownProps> = ({
       });
     }
   };
+
+  const moveToTrash = async () => {
+    if (!user?.email || !workspaceId) return;
+    const pathId = id.split(" ");
+    if (listType === "folder") {
+      dispatch({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folder: { inTrash: `Deleted by ${user?.email}` },
+          folderId: pathId[0],
+          workspaceId,
+        },
+      });
+      const { data, error } = await updateFolder(
+        { inTrash: `Deleted by ${user?.email}` },
+        pathId[0]
+      );
+      if (error) {
+        toast({
+          title: "Error",
+          variant: "destructive",
+          description: "Could not move the folder to trash",
+        });
+      } else {
+        toast({
+          title: "Success",
+          description: "Moved folder to trash",
+        });
+      }
+    }
+
+    if (listType === "file") {
+      dispatch({
+        type: "UPDATE_FILE",
+        payload: {
+          file: { inTrash: `Deleted by ${user?.email}` },
+          folderId: pathId[0],
+          workspaceId,
+          fileId: pathId[1],
+        },
+      });
+      const { data, error } = await updateFile(
+        { inTrash: `Deleted by ${user?.email}` },
+        pathId[1]
+      );
+      if (error) {
+        toast({
+          title: "Error",
+          variant: "destructive",
+          description: "Could not move the folder to trash",
+        });
+      } else {
+        toast({
+          title: "Success",
+          description: "Moved folder to trash",
+        });
+      }
+    }
+  };
+
   return (
     <Collapsible key={title}>
       <SidebarMenuItem key={title}>
@@ -225,7 +287,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           </CollapsibleTrigger>
         )}
         <SidebarMenuAction showOnHover>
-          <Trash2 />
+          <Trash2 onClick={moveToTrash} />
         </SidebarMenuAction>
         {listType === "folder" && (
           <SidebarMenuAction className="right-7" showOnHover>
@@ -237,7 +299,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
             {state.workspaces
               .find((w) => w.id === workspaceId)
               ?.folders.find((f) => f.id === id)
-              ?.files.map((file) => (
+              ?.files.filter((file) => !file.inTrash)
+              .map((file) => (
                 <SidebarMenuSubItem>
                   <SidebarMenuSubButton asChild>
                     <Dropdown
