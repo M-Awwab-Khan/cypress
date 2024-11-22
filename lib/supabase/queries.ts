@@ -1,6 +1,6 @@
 'use server';
 
-import { User, Workspace, Subscription, Folder } from "./supabase.types";
+import { File, User, Workspace, Subscription, Folder } from "./supabase.types";
 import db from "./db";
 import { workspaces, files, users, folders } from "@/migrations/schema";
 import { validate } from "uuid";

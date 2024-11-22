@@ -31,7 +31,7 @@ type Action =
     }
   | {
       type: "SET_FILES";
-      payload: { workspaceId: string; files: File[]; folderId: string };
+      payload: { workspaceId: string; files: File[] | []; folderId: string };
     }
   | {
       type: "SET_FOLDERS";
@@ -51,6 +51,15 @@ type Action =
         workspaceId: string;
         folderId: string;
         folder: Partial<appFoldersType>;
+      };
+    }
+  | {
+      type: "UPDATE_FILE";
+      payload: {
+        workspaceId: string;
+        folderId: string;
+        fileId: string;
+        file: Partial<File>;
       };
     };
 
@@ -138,6 +147,29 @@ const appReducer = (state: AppState, action: Action): AppState => {
                 folders: workspace.folders?.map((folder) =>
                   folder.id === action.payload.folderId
                     ? { ...folder, ...action.payload.folder }
+                    : folder
+                ),
+              }
+            : workspace
+        ),
+      };
+    case "UPDATE_FILE":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: workspace.folders?.map((folder) =>
+                  folder.id === action.payload.folderId
+                    ? {
+                        ...folder,
+                        files: folder.files.map((file) =>
+                          file.id === action.payload.fileId
+                            ? { ...file, ...action.payload.file }
+                            : file
+                        ),
+                      }
                     : folder
                 ),
               }
