@@ -183,3 +183,13 @@ export const createFolder = async (folder: Folder) => {
         return {data: null, error: 'Error'};
     }
 };
+
+export const updateFolder = async (folder: Partial<Folder>, id: string) => {
+    try {
+       const response = await db.update(folders).set(folder).where(eq(folders.id, id));
+         return {data: null, error: null};
+    } catch (error) {
+        console.log(error);
+        return {data: null, error: 'Error'};
+    }
+}

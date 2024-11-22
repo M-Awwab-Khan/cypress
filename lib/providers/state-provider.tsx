@@ -128,6 +128,22 @@ const appReducer = (state: AppState, action: Action): AppState => {
             : workspace
         ),
       };
+    case "UPDATE_FOLDER":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: workspace.folders?.map((folder) =>
+                  folder.id === action.payload.folderId
+                    ? { ...folder, ...action.payload.folder }
+                    : folder
+                ),
+              }
+            : workspace
+        ),
+      };
     default:
       return initialState;
   }

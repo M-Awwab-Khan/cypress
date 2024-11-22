@@ -13,15 +13,9 @@ import {
   Trash2,
   PlusIcon,
   ChevronRight,
+  Plus,
 } from "lucide-react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -31,6 +25,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Dropdown } from "./dropdown";
 import { useToast } from "@/hooks/use-toast";
 import { Collapsible, CollapsibleTrigger } from "../ui/collapsible";
 
@@ -128,56 +123,13 @@ export function NavFolders({
       </div>
       <SidebarMenu className="scrollbar">
         {folders.map((folder) => (
-          <Collapsible key={folder.title}>
-            <SidebarMenuItem key={folder.title}>
-              <SidebarMenuButton asChild>
-                <a href="#" title={folder.title}>
-                  <span>{folder.iconId}</span>
-                  <span>{folder.title}</span>
-                </a>
-              </SidebarMenuButton>
-              <CollapsibleTrigger asChild>
-                <SidebarMenuAction
-                  className="left-2 bg-sidebar-accent text-sidebar-accent-foreground data-[state=open]:rotate-90"
-                  showOnHover
-                >
-                  <ChevronRight />
-                </SidebarMenuAction>
-              </CollapsibleTrigger>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <SidebarMenuAction showOnHover>
-                    <MoreHorizontal />
-                    <span className="sr-only">More</span>
-                  </SidebarMenuAction>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="w-56 rounded-lg"
-                  side={isMobile ? "bottom" : "right"}
-                  align={isMobile ? "end" : "start"}
-                >
-                  <DropdownMenuItem>
-                    <StarOff className="text-muted-foreground" />
-                    <span>Remove from Favorites</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <Link className="text-muted-foreground" />
-                    <span>Copy Link</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <ArrowUpRight className="text-muted-foreground" />
-                    <span>Open in New Tab</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <Trash2 className="text-muted-foreground" />
-                    <span>Delete</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </SidebarMenuItem>
-          </Collapsible>
+          <Dropdown
+            key={folder.id}
+            title={folder.title}
+            listType="folder"
+            id={folder.id}
+            iconId={folder.iconId}
+          />
         ))}
         <SidebarMenuItem>
           <SidebarMenuButton className="text-sidebar-foreground/70">
