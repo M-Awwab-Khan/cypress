@@ -1,4 +1,4 @@
-'use server';
+"use server";
 
 import { File, User, Workspace, Subscription, Folder } from "./supabase.types";
 import db from "./db";
@@ -8,31 +8,32 @@ import { eq, and, notExists, ilike } from "drizzle-orm";
 import { collaborators } from "./schema";
 
 export const createWorkspace = async (workspace: Workspace) => {
-    try {
-        const response = await db.insert(workspaces).values(workspace);
-        return {data: null, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
-    }
+  try {
+    const response = await db.insert(workspaces).values(workspace);
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
 };
 
 export const getFiles = async (folderId: string) => {
-    const isValid = validate(folderId);
-    if (!isValid) {
-        return {data: null, error: 'Invalid folder id'};
-    }
-    try {
-        const results = (await db.select()
-            .from(files)
-            .orderBy(files.createdAt)
-            .where(eq(files.folderId, folderId))) as File[] | [];
-        return {data: results, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
-    }
-}
+  const isValid = validate(folderId);
+  if (!isValid) {
+    return { data: null, error: "Invalid folder id" };
+  }
+  try {
+    const results = (await db
+      .select()
+      .from(files)
+      .orderBy(files.createdAt)
+      .where(eq(files.folderId, folderId))) as File[] | [];
+    return { data: results, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};
 
 export const getPrivateWorkspaces = async (userId: string) => {
   if (!userId) return [];
@@ -119,22 +120,22 @@ export const getUserSubscriptionStatus = async (userId: string) => {
 };
 
 export const getFolders = async (workspaceId: string) => {
-    const isValid = validate(workspaceId);
-    if (!isValid) {
-        return {data: null, error: 'Invalid workspace id'};
-    }
-    try {
-        const results = (await db.select()
-            .from(folders)
-            .orderBy(folders.createdAt)
-            .where(eq(folders.workspaceId, workspaceId))) as Folder[] | [];
-        return {data: results, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
-    }
-}
-
+  const isValid = validate(workspaceId);
+  if (!isValid) {
+    return { data: null, error: "Invalid workspace id" };
+  }
+  try {
+    const results = (await db
+      .select()
+      .from(folders)
+      .orderBy(folders.createdAt)
+      .where(eq(folders.workspaceId, workspaceId))) as Folder[] | [];
+    return { data: results, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};
 
 export const getCollaborators = async (workspaceId: string) => {
   const response = await db
@@ -175,41 +176,92 @@ export const addCollaborators = async (users: User[], workspaceId: string) => {
 };
 
 export const createFolder = async (folder: Folder) => {
-    try {
-        const response = await db.insert(folders).values(folder);
-        return {data: null, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
-    }
+  try {
+    const response = await db.insert(folders).values(folder);
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
 };
 
 export const updateFolder = async (folder: Partial<Folder>, id: string) => {
-    try {
-       const response = await db.update(folders).set(folder).where(eq(folders.id, id));
-         return {data: null, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
-    }
-}
+  try {
+    const response = await db
+      .update(folders)
+      .set(folder)
+      .where(eq(folders.id, id));
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};
 
 export const createFile = async (file: File) => {
-    try {
-        const response = await db.insert(files).values(file);
-        return {data: null, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
-    }
-}
+  try {
+    const response = await db.insert(files).values(file);
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};
 
 export const updateFile = async (file: Partial<File>, id: string) => {
-    try {
-       const response = await db.update(files).set(file).where(eq(files.id, id));
-         return {data: null, error: null};
-    } catch (error) {
-        console.log(error);
-        return {data: null, error: 'Error'};
+  try {
+    const response = await db.update(files).set(file).where(eq(files.id, id));
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};
+
+export const removeCollaborators = async (
+  users: User[],
+  workspaceId: string
+) => {
+  const response = users.forEach(async (user: User) => {
+    const userExists = await db.query.collaborators.findFirst({
+      where: (u, { eq }) =>
+        and(eq(u.userId, user.id), eq(u.workspaceId, workspaceId)),
+    });
+    if (userExists) {
+      await db
+        .delete(collaborators)
+        .where(
+          and(
+            eq(collaborators.userId, user.id),
+            eq(collaborators.workspaceId, workspaceId)
+          )
+        );
     }
-}
+  });
+};
+
+export const deleteWorkspace = async (workspaceId: string) => {
+  try {
+    await db.delete(workspaces).where(eq(workspaces.id, workspaceId));
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};
+
+export const updateWorkspace = async (
+  workspace: Partial<Workspace>,
+  id: string
+) => {
+  try {
+    const response = await db
+      .update(workspaces)
+      .set(workspace)
+      .where(eq(workspaces.id, id));
+    return { data: null, error: null };
+  } catch (error) {
+    console.log(error);
+    return { data: null, error: "Error" };
+  }
+};

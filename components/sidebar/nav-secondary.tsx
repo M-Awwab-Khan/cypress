@@ -15,30 +15,22 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import Settings from "../settings/settings";
 const navSecondary = [
   {
     title: "Calendar",
-    url: "#",
     icon: Calendar,
   },
   {
-    title: "Settings",
-    url: "#",
-    icon: Settings2,
-  },
-  {
     title: "Templates",
-    url: "#",
     icon: Blocks,
   },
   {
     title: "Trash",
-    url: "#",
     icon: Trash2,
   },
   {
     title: "Help",
-    url: "#",
     icon: MessageCircleQuestion,
   },
 ];
@@ -51,14 +43,23 @@ export function NavSecondary({ ...props }) {
           {navSecondary.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild>
-                <a href={item.url}>
+                <span>
                   <item.icon />
                   <span>{item.title}</span>
-                </a>
+                </span>
               </SidebarMenuButton>
-              {item.badge && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
             </SidebarMenuItem>
           ))}
+          <Settings>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <span>
+                  <Settings2 />
+                  <span>Settings</span>
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </Settings>
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

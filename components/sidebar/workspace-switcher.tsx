@@ -53,6 +53,15 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
     }
   }, [privateWorkspaces, collaboratingWorkspaces, sharedWorkspaces]);
 
+  useEffect(() => {
+    const selectedWorkspace = state.workspaces.find(
+      (workspace) => workspace.id === activeWorkspace?.id
+    );
+    if (selectedWorkspace) {
+      setActiveWorkspace(selectedWorkspace);
+    }
+  }, [state.workspaces, defaultValue]);
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>

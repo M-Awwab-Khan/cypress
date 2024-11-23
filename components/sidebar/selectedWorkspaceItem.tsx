@@ -31,7 +31,7 @@ const SelectedWorkspaceItem: React.FC<SelectedWorkspaceItemProps> = ({
   }, [workspace]);
 
   return (
-    <Link href={`/workspace/${workspace.id}`}>
+    <Link href={`/dashboard/${workspace.id}`}>
       <div
         className="flex items-center p-2 rounded-sm hover:bg-muted"
         onClick={() => onClick && onClick(workspace)}
