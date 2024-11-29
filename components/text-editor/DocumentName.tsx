@@ -38,6 +38,7 @@ export function DocumentName({
   docType: "workspace" | "folder" | "file";
 }) {
   const title = useStorage((root) => root.title);
+  console.log(title);
   const [editor] = useLexicalComposerContext();
   const { state, dispatch, workspaceId, folderId, fileId } = useAppState();
   const timeoutRef = useRef<NodeJS.Timeout>();

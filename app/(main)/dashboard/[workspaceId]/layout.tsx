@@ -27,7 +27,7 @@ export default function WorkspaceLayout({
 }) {
   return (
     <SidebarProvider>
-      <Room workspaceId="sidebar-room">
+      <Room workspaceId="sidebar-room" storage={{ title: "" }}>
         <AppSidebar params={params} />
       </Room>
       <SidebarInset>
