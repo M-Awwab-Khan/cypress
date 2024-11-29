@@ -28,6 +28,7 @@ import {
 import { Dropdown } from "./dropdown";
 import { useToast } from "@/hooks/use-toast";
 import { Collapsible, CollapsibleTrigger } from "../ui/collapsible";
+import { useBroadcastEvent, useEventListener } from "@liveblocks/react";
 
 export function NavFolders({
   favorites,
@@ -46,6 +47,58 @@ export function NavFolders({
   const { state, dispatch, folderId } = useAppState();
   const { toast } = useToast();
   const [folders, setFolders] = useState<Folder[]>(workspaceFolders);
+  const broadcast = useBroadcastEvent();
+  useEventListener(({ event }) => {
+    console.log(event);
+    if (event.type === "ADD_FOLDER") {
+      const { workspaceId, folder } = event.payload;
+      dispatch({
+        type: "ADD_FOLDER",
+        payload: {
+          workspaceId,
+          folder,
+        },
+      });
+    }
+
+    if (event.type === "UPDATE_FOLDER") {
+      const { workspaceId, folder, folderId } = event.payload;
+      dispatch({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folder,
+          folderId,
+          workspaceId,
+        },
+      });
+      console.log("folders updated");
+    }
+
+    if (event.type === "ADD_FILE") {
+      const { workspaceId, file, folderId } = event.payload;
+      dispatch({
+        type: "ADD_FILE",
+        payload: {
+          workspaceId,
+          file,
+          folderId,
+        },
+      });
+    }
+
+    if (event.type === "UPDATE_FILE") {
+      const { workspaceId, file, fileId, folderId } = event.payload;
+      dispatch({
+        type: "UPDATE_FILE",
+        payload: {
+          workspaceId,
+          file,
+          fileId,
+          folderId,
+        },
+      });
+    }
+  });
   const addFolderHandler = async () => {
     const newFolder: Folder = {
       data: null,
@@ -59,6 +112,14 @@ export function NavFolders({
     };
 
     dispatch({
+      type: "ADD_FOLDER",
+      payload: {
+        workspaceId,
+        folder: { ...newFolder, files: [] },
+      },
+    });
+
+    broadcast({
       type: "ADD_FOLDER",
       payload: {
         workspaceId,
@@ -105,6 +166,7 @@ export function NavFolders({
       state.workspaces.find((workspace) => workspace.id === workspaceId)
         ?.folders || []
     );
+    console.log("folders setted", folders);
   }, [state]);
 
   return (

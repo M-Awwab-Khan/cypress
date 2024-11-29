@@ -34,6 +34,7 @@ import {
 } from "@/lib/supabase/queries";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import UserCard from "./user-card";
 
 // This is sample data.
 const data = {
@@ -325,6 +326,7 @@ export const AppSidebar = async ({ params, ...props }: AppSidebarProps) => {
         <NavSecondary className="mt-auto" />
       </SidebarContent>
       {/* <NavWorkspaces workspaces={data.workspaces} /> */}
+      <UserCard subscription={subscriptionData} />
       <SidebarRail />
     </Sidebar>
   );

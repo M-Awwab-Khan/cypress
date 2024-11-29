@@ -60,7 +60,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
     if (selectedWorkspace) {
       setActiveWorkspace(selectedWorkspace);
     }
-  }, [state.workspaces, defaultValue]);
+  }, [state, defaultValue]);
 
   return (
     <SidebarMenu>

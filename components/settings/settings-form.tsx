@@ -51,6 +51,7 @@ import {
   updateWorkspace,
   deleteWorkspace,
   getCollaborators,
+  updateProfile,
 } from "@/lib/supabase/queries";
 
 const SettingsForm = () => {
@@ -75,6 +76,25 @@ const SettingsForm = () => {
     // }
     await addCollaborators([profile], workspaceId);
     setCollaborators([...collaborators, profile]);
+  };
+
+  const onChangeProfilePicture = async (e) => {
+    if (!user) return;
+    setUploadingProfilePic(true);
+    const file = e.target.files[0];
+    const { data, error } = await supabase.storage
+      .from("avatars")
+      .upload(`avatar.${user?.id}`, file, {
+        cacheControl: "3600",
+        upsert: true,
+      });
+    if (error) {
+      toast({ title: "Error", description: error.message });
+      return;
+    }
+    const avatarUrl = data?.path;
+    await updateProfile({ avatarUrl }, user?.id);
+    setUploadingProfilePic(false);
   };
 
   useEffect(() => {
@@ -378,7 +398,7 @@ const SettingsForm = () => {
               type="file"
               accept="image/*"
               placeholder="Profile Picture"
-              // onChange={onChangeProfilePicture}
+              onChange={onChangeProfilePicture}
               disabled={uploadingProfilePic}
             />
           </div>

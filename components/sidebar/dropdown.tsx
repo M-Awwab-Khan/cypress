@@ -18,11 +18,12 @@ import { useAppState } from "@/lib/providers/state-provider";
 import EmojiPicker from "../global/emoji-picker";
 import { useToast } from "@/hooks/use-toast";
 import clsx from "clsx";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { v4 } from "uuid";
 import { createFile, updateFile, updateFolder } from "@/lib/supabase/queries";
 import { File } from "@/lib/supabase/supabase.types";
 import { useSupabaseUser } from "@/lib/providers/supabase-user-provider";
+import { useBroadcastEvent } from "@liveblocks/react";
 
 interface DropdownProps {
   title: string;
@@ -43,10 +44,15 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [localTitle, setLocalTitle] = useState(title);
   const { user } = useSupabaseUser();
+  const broadcast = useBroadcastEvent();
 
   const handleDoubleClick = () => {
     setIsEditing(true);
   };
+
+  useEffect(() => {
+    setLocalTitle(title);
+  }, [title]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalTitle(e.target.value);
@@ -69,12 +75,31 @@ export const Dropdown: React.FC<DropdownProps> = ({
           workspaceId,
         },
       });
+
+      broadcast({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folder: { title: localTitle },
+          folderId: fId[0],
+          workspaceId,
+        },
+      });
     }
     if (fId?.length === 2 && listType === "file") {
       toast({ title: "Success", description: "File title changed." });
       await updateFile({ title: localTitle }, fId[1]);
 
       dispatch({
+        type: "UPDATE_FILE",
+        payload: {
+          file: { title: localTitle },
+          folderId: fId[0],
+          fileId: fId[1],
+          workspaceId,
+        },
+      });
+
+      broadcast({
         type: "UPDATE_FILE",
         payload: {
           file: { title: localTitle },
@@ -106,6 +131,15 @@ export const Dropdown: React.FC<DropdownProps> = ({
           folder: { iconId: selectedEmoji },
         },
       });
+
+      broadcast({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folderId: id,
+          folder: { iconId: selectedEmoji },
+          workspaceId,
+        },
+      });
       const { data, error } = await updateFolder({ iconId: selectedEmoji }, id);
       if (error) {
         toast({
@@ -129,6 +163,16 @@ export const Dropdown: React.FC<DropdownProps> = ({
           folderId: fId[0],
           fileId: fId[1],
           file: { iconId: selectedEmoji },
+        },
+      });
+
+      broadcast({
+        type: "UPDATE_FILE",
+        payload: {
+          fileId: fId[1],
+          folderId: fId[0],
+          file: { iconId: selectedEmoji },
+          workspaceId,
         },
       });
       const { data, error } = await updateFile(
@@ -167,6 +211,11 @@ export const Dropdown: React.FC<DropdownProps> = ({
       type: "ADD_FILE",
       payload: { file: newFile, folderId: id, workspaceId },
     });
+
+    broadcast({
+      type: "ADD_FILE",
+      payload: { file: newFile, folderId: id, workspaceId },
+    });
     const { data, error } = await createFile(newFile);
     if (error) {
       toast({
@@ -187,6 +236,15 @@ export const Dropdown: React.FC<DropdownProps> = ({
     const pathId = id.split(" ");
     if (listType === "folder") {
       dispatch({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folder: { inTrash: `Deleted by ${user?.email}` },
+          folderId: pathId[0],
+          workspaceId,
+        },
+      });
+
+      broadcast({
         type: "UPDATE_FOLDER",
         payload: {
           folder: { inTrash: `Deleted by ${user?.email}` },
@@ -220,6 +278,16 @@ export const Dropdown: React.FC<DropdownProps> = ({
           folderId: pathId[0],
           workspaceId,
           fileId: pathId[1],
+        },
+      });
+
+      broadcast({
+        type: "UPDATE_FILE",
+        payload: {
+          file: { inTrash: `Deleted by ${user?.email}` },
+          folderId: pathId[0],
+          fileId: pathId[1],
+          workspaceId,
         },
       });
       const { data, error } = await updateFile(
