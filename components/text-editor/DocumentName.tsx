@@ -28,6 +28,7 @@ import {
   updateFolder,
   updateWorkspace,
 } from "@/lib/supabase/queries";
+import { useMemo } from "react";
 
 // Title is stored in Liveblocks Storage, part of Realtime APIs
 export function DocumentName({
@@ -38,14 +39,19 @@ export function DocumentName({
   docType: "workspace" | "folder" | "file";
 }) {
   const title = useStorage((root) => root.title);
-  console.log(title);
   const [editor] = useLexicalComposerContext();
   const { state, dispatch, workspaceId, folderId, fileId } = useAppState();
   const timeoutRef = useRef<NodeJS.Timeout>();
   const { mutate } = usePageLinks();
   const broadcast = useBroadcastEvent();
+  const changeTitle = useMutation(({ storage }, title: string) => {
+    storage.set("title", title);
+  }, []);
 
   useEventListener(({ event }) => {
+    if (event.type === "UPDATE_TITLE") {
+      changeTitle(event.payload.title);
+    }
     if (event.type === "UPDATE_WORKSPACE") {
       dispatch({
         type: "UPDATE_WORKSPACE",
@@ -98,6 +104,24 @@ export function DocumentName({
         type: "UPDATE_WORKSPACE",
         payload: { workspaceId: docId, workspace: { title } },
       });
+
+      await fetch(
+        "https://api.liveblocks.io/v2/rooms/sidebar-room/broadcast_event",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+          },
+          body: JSON.stringify({
+            type: "UPDATE_WORKSPACE",
+            payload: {
+              workspaceId,
+              workspace: { title },
+            },
+          }),
+        }
+      );
       const { data, error } = await updateWorkspace({ title }, docId);
       console.log(data, error);
     }
@@ -110,6 +134,22 @@ export function DocumentName({
         type: "UPDATE_FOLDER",
         payload: { folderId: docId, folder: { title }, workspaceId },
       });
+
+      fetch("https://api.liveblocks.io/v2/rooms/sidebar-room/broadcast_event", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+        },
+        body: JSON.stringify({
+          type: "UPDATE_FOLDER",
+          payload: {
+            folderId,
+            folder: { title },
+            workspaceId,
+          },
+        }),
+      });
       const { data, error } = await updateFolder({ title }, docId);
       console.log(data, error);
     }
@@ -121,6 +161,22 @@ export function DocumentName({
       broadcast({
         type: "UPDATE_FILE",
         payload: { fileId: docId, file: { title }, folderId, workspaceId },
+      });
+      fetch("https://api.liveblocks.io/v2/rooms/sidebar-room/broadcast_event", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+        },
+        body: JSON.stringify({
+          type: "UPDATE_FILE",
+          payload: {
+            fileId: docId,
+            file: { title },
+            folderId,
+            workspaceId,
+          },
+        }),
       });
       const { data, error } = await updateFile({ title }, docId);
       console.log(data, error);

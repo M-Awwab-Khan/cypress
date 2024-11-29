@@ -82,49 +82,40 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
 
   useEventListener(({ event, user, connectionId }) => {
     console.log(event);
-    if (event.type === "UPDATE_BANNER") {
-      const { bannerUrl, workspaceId } = event.payload;
+    if (event.type === "UPDATE_FILE") {
+      const { fileId, file, folderId, workspaceId } = event.payload;
       dispatch({
-        type: "UPDATE_WORKSPACE",
+        type: "UPDATE_FILE",
         payload: {
-          workspace: { bannerUrl },
+          file,
+          fileId,
+          folderId,
           workspaceId,
         },
       });
     }
-    if (event.type === "ICON_CHANGE") {
-      if (event.data.docId === docId && event.data.docType === docType) {
-        if (docType === "workspace") {
-          dispatch({
-            type: "UPDATE_WORKSPACE",
-            payload: {
-              workspace: { iconId: event.data.icon },
-              workspaceId: docId,
-            },
-          });
-        }
-        if (docType === "folder") {
-          dispatch({
-            type: "UPDATE_FOLDER",
-            payload: {
-              folder: { iconId: event.data.icon },
-              folderId: docId,
-              workspaceId,
-            },
-          });
-        }
-        if (docType === "file") {
-          dispatch({
-            type: "UPDATE_FILE",
-            payload: {
-              file: { iconId: event.data.icon },
-              fileId: docId,
-              folderId,
-              workspaceId,
-            },
-          });
-        }
-      }
+
+    if (event.type === "UPDATE_FOLDER") {
+      const { folderId, folder, workspaceId } = event.payload;
+      dispatch({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folder,
+          folderId,
+          workspaceId,
+        },
+      });
+    }
+
+    if (event.type === "UPDATE_WORKSPACE") {
+      const { workspace, workspaceId } = event.payload;
+      dispatch({
+        type: "UPDATE_WORKSPACE",
+        payload: {
+          workspace,
+          workspaceId,
+        },
+      });
     }
   });
 
@@ -169,6 +160,10 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
         type: "UPDATE_WORKSPACE",
         payload: { workspace: { iconId: icon }, workspaceId: docId },
       });
+      broadcast({
+        type: "UPDATE_WORKSPACE",
+        payload: { workspaceId: docId, workspace: { iconId: icon } },
+      });
       await updateWorkspace({ iconId: icon }, docId);
     }
     if (docType === "folder") {
@@ -181,6 +176,33 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
           folderId: docId,
         },
       });
+      broadcast({
+        type: "UPDATE_FOLDER",
+        payload: {
+          folderId: docId,
+          folder: { iconId: icon },
+          workspaceId,
+        },
+      });
+      await fetch(
+        "https://api.liveblocks.io/v2/rooms/sidebar-room/broadcast_event",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+          },
+          body: JSON.stringify({
+            type: "UPDATE_FOLDER",
+            payload: {
+              folderId: docId,
+              folder: { iconId: icon },
+              workspaceId,
+            },
+          }),
+        }
+      );
+
       await updateFolder({ iconId: icon }, docId);
     }
     if (docType === "file") {
@@ -195,13 +217,35 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
           fileId: docId,
         },
       });
+
+      broadcast({
+        type: "UPDATE_FILE",
+        payload: {
+          fileId: docId,
+          file: { iconId: icon },
+          folderId,
+          workspaceId,
+        },
+      });
+
+      fetch("https://api.liveblocks.io/v2/rooms/sidebar-room/broadcast_event", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+        },
+        body: JSON.stringify({
+          type: "UPDATE_FILE",
+          payload: {
+            fileId: docId,
+            file: { iconId: icon },
+            folderId,
+            workspaceId,
+          },
+        }),
+      });
       await updateFile({ iconId: icon }, docId);
     }
-
-    broadcast({
-      type: "ICON_CHANGE",
-      data: { docId, docType, icon },
-    });
   };
 
   const deleteBanner = async () => {
@@ -212,8 +256,17 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
       dispatch({
         type: "UPDATE_FILE",
         payload: {
-          file: { bannerUrl: "" },
           fileId: docId,
+          file: { bannerUrl: "" },
+          folderId,
+          workspaceId,
+        },
+      });
+      broadcast({
+        type: "UPDATE_FILE",
+        payload: {
+          fileId: docId,
+          file: { bannerUrl: "" },
           folderId,
           workspaceId,
         },
@@ -226,6 +279,10 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
       dispatch({
         type: "UPDATE_FOLDER",
         payload: { folder: { bannerUrl: "" }, folderId: docId, workspaceId },
+      });
+      broadcast({
+        type: "UPDATE_FOLDER",
+        payload: { folderId: docId, folder: { bannerUrl: "" }, workspaceId },
       });
       await supabase.storage.from("file-banners").remove([`banner-${docId}`]);
       await updateFolder({ bannerUrl: "" }, docId);
@@ -240,8 +297,8 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
       });
 
       broadcast({
-        type: "UPDATE_BANNER",
-        payload: { bannerUrl: "", workspaceId: docId },
+        type: "UPDATE_WORKSPACE",
+        payload: { workspaceId: docId, workspace: { bannerUrl: "" } },
       });
       await supabase.storage.from("file-banners").remove([`banner-${docId}`]);
       await updateWorkspace({ bannerUrl: "" }, docId);
@@ -387,7 +444,7 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
                             </div>
                           }
                           placeholder={
-                            <span className="pointer-events-none absolute top-7 mt-px left-8 text-muted-foreground w-full h-full">
+                            <span className="pointer-events-none absolute top-4 mt-px left-2 text-muted-foreground w-full h-full">
                               Try mentioning a user with @
                             </span>
                           }

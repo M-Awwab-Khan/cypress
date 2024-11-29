@@ -38,7 +38,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   listType,
   id,
 }) => {
-  const { state, dispatch, folderId, workspaceId } = useAppState();
+  const { state, dispatch, folderId, workspaceId, fileId } = useAppState();
   const router = useRouter();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
@@ -84,6 +84,23 @@ export const Dropdown: React.FC<DropdownProps> = ({
           workspaceId,
         },
       });
+
+      await fetch(
+        `https://api.liveblocks.io/v2/rooms/${folderId}/broadcast_event`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+          },
+          body: JSON.stringify({
+            type: "UPDATE_TITLE",
+            payload: {
+              title: localTitle,
+            },
+          }),
+        }
+      );
     }
     if (fId?.length === 2 && listType === "file") {
       toast({ title: "Success", description: "File title changed." });
@@ -108,6 +125,23 @@ export const Dropdown: React.FC<DropdownProps> = ({
           workspaceId,
         },
       });
+
+      await fetch(
+        `https://api.liveblocks.io/v2/rooms/${fileId}/broadcast_event`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_LIVEBLOCKS_SECRET_KEY}`,
+          },
+          body: JSON.stringify({
+            type: "UPDATE_TITLE",
+            payload: {
+              title: localTitle,
+            },
+          }),
+        }
+      );
     }
   };
 
@@ -116,7 +150,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
       router.push(`/dashboard/${workspaceId}/${id}`);
     }
     if (listType === "file") {
-      router.push(`/dashboard/${workspaceId}/${folderId}/${id.split(" ")[1]}`);
+      router.push(
+        `/dashboard/${workspaceId}/${id.split(" ")[0]}/${id.split(" ")[1]}`
+      );
     }
   };
 
