@@ -338,3 +338,15 @@ export const getFileDetails = async (fileId: string) => {
     return { data: [], error: "Error" };
   }
 };
+
+export const deleteFile = async (fileId: string) => {
+  if (!fileId) return { data: null, error: "Invalid file id" };
+  await db.delete(files).where(eq(files.id, fileId));
+  return { data: null, error: null };
+};
+
+export const deleteFolder = async (folderId: string) => {
+  if (!folderId) return { data: null, error: "Invalid folder id" };
+  await db.delete(folders).where(eq(folders.id, folderId));
+  return { data: null, error: null };
+};

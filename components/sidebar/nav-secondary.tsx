@@ -1,5 +1,5 @@
 import React from "react";
-import { type LucideIcon } from "lucide-react";
+import { Trash2Icon, type LucideIcon } from "lucide-react";
 import {
   Blocks,
   Calendar,
@@ -16,6 +16,8 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Settings from "../settings/settings";
+import Trash from "./trash";
+import CypressTrashIcon from "../icons/cypressTrashIcon";
 const navSecondary = [
   {
     title: "Calendar",
@@ -24,10 +26,6 @@ const navSecondary = [
   {
     title: "Templates",
     icon: Blocks,
-  },
-  {
-    title: "Trash",
-    icon: Trash2,
   },
   {
     title: "Help",
@@ -50,6 +48,16 @@ export function NavSecondary({ ...props }) {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
+          <Trash>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <span>
+                  <Trash2Icon />
+                  <span>Trash</span>
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </Trash>
           <Settings>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>

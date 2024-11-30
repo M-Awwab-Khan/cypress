@@ -69,6 +69,21 @@ type Action =
         folderId: string;
         file: File;
       };
+    }
+  | {
+      type: "DELETE_FILE";
+      payload: {
+        workspaceId: string;
+        folderId: string;
+        fileId: string;
+      };
+    }
+  | {
+      type: "DELETE FOLDER";
+      payload: {
+        workspaceId: string;
+        folderId: string;
+      };
     };
 
 const initialState: AppState = {
@@ -198,6 +213,43 @@ const appReducer = (state: AppState, action: Action): AppState => {
                         files: [...folder.files, action.payload.file],
                       }
                     : folder
+                ),
+              }
+            : workspace
+        ),
+      };
+
+    case "DELETE_FILE":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: workspace.folders?.map((folder) =>
+                  folder.id === action.payload.folderId
+                    ? {
+                        ...folder,
+                        files: folder.files.filter(
+                          (file) => file.id !== action.payload.fileId
+                        ),
+                      }
+                    : folder
+                ),
+              }
+            : workspace
+        ),
+      };
+
+    case "DELETE_FOLDER":
+      return {
+        ...state,
+        workspaces: state.workspaces?.map((workspace) =>
+          workspace.id === action.payload.workspaceId
+            ? {
+                ...workspace,
+                folders: workspace.folders?.filter(
+                  (folder) => folder.id !== action.payload.folderId
                 ),
               }
             : workspace

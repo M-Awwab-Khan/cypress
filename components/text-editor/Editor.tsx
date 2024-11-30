@@ -33,7 +33,6 @@ import { FloatingToolbar } from "./FloatingToolbar";
 import editorTheme from "./EditorTheme";
 import { File, Folder, Workspace } from "@/lib/supabase/supabase.types";
 import { createClient } from "@/lib/supabase/client";
-import { useSupabaseUser } from "@/lib/providers/supabase-user-provider";
 import { useAppState } from "@/lib/providers/state-provider";
 import Image from "next/image";
 import EmojiPicker from "../global/emoji-picker";
@@ -45,6 +44,8 @@ import {
   updateFile,
   updateFolder,
 } from "@/lib/supabase/queries";
+import { deleteFile, deleteFolder } from "@/lib/supabase/queries";
+import { useRouter } from "next/navigation";
 
 // Wrap your initial config with `liveblocksConfig`
 const initialConfig = liveblocksConfig({
@@ -72,13 +73,13 @@ interface EditorProps {
 }
 
 export function Editor({ docType, docId, docDetails }: EditorProps) {
-  const { user } = useSupabaseUser();
   const { state, dispatch, workspaceId, folderId } = useAppState();
   const supabase = createClient();
   const ready = useIsEditorReady();
   const { threads } = useThreads();
   const [deletingBanner, setDeletingBanner] = useState(false);
   const broadcast = useBroadcastEvent();
+  const router = useRouter();
 
   useEventListener(({ event, user, connectionId }) => {
     console.log(event);
@@ -306,6 +307,50 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
     setDeletingBanner(false);
   };
 
+  const restoreFileHandler = async () => {
+    if (docType === "file") {
+      if (!folderId || !workspaceId) return;
+      dispatch({
+        type: "UPDATE_FILE",
+        payload: {
+          file: { inTrash: "" },
+          fileId: docId,
+          folderId,
+          workspaceId,
+        },
+      });
+      await updateFile({ inTrash: "" }, docId);
+    }
+    if (docType === "folder") {
+      if (!workspaceId) return;
+      dispatch({
+        type: "UPDATE_FOLDER",
+        payload: { folder: { inTrash: "" }, folderId: docId, workspaceId },
+      });
+      await updateFolder({ inTrash: "" }, docId);
+    }
+  };
+  const deleteFileHandler = async () => {
+    if (docType === "file") {
+      if (!folderId || !workspaceId) return;
+      dispatch({
+        type: "DELETE_FILE",
+        payload: { fileId: docId, folderId, workspaceId },
+      });
+      await deleteFile(docId);
+      router.replace(`/dashboard/${workspaceId}`);
+    }
+    if (docType === "folder") {
+      if (!workspaceId) return;
+      dispatch({
+        type: "DELETE_FOLDER",
+        payload: { folderId: docId, workspaceId },
+      });
+      await deleteFolder(docId);
+      router.replace(`/dashboard/${workspaceId}`);
+    }
+  };
+
   // Used by the drag handle
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null);
@@ -324,6 +369,61 @@ export function Editor({ docType, docId, docDetails }: EditorProps) {
         <LiveblocksPlugin>
           <div className="relative flex flex-row justify-between h-[calc(100%-60px)] w-full flex-1 overflow-y-auto overflow-x-hidden">
             <div className="w-full flex flex-col">
+              {details.inTrash && (
+                <article
+                  className="py-2
+          z-40
+          bg-[#EB5757]
+          flex
+          md:flex-row
+          flex-col
+          justify-center
+          items-center
+          gap-4
+          flex-wrap"
+                >
+                  <div
+                    className="flex
+            flex-col
+            md:flex-row
+            gap-2
+            justify-center
+            items-center"
+                  >
+                    <span className="text-white">
+                      This {docType} is in the trash.
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="bg-transparent
+                border-white
+                text-white
+                hover:bg-white
+                hover:text-[#EB5757]
+                "
+                      onClick={restoreFileHandler}
+                    >
+                      Restore
+                    </Button>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="bg-transparent
+                border-white
+                text-white
+                hover:bg-white
+                hover:text-[#EB5757]
+                "
+                      onClick={deleteFileHandler}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                  <span className="text-sm text-white">{details.inTrash}</span>
+                </article>
+              )}
               {details.bannerUrl && (
                 <div className="absolute w-full h-[250px]">
                   <Image
