@@ -212,7 +212,7 @@ export function DocumentName({
       onBlur={handleBlur}
       onChange={handleChange}
       onKeyDown={handleKeyDown}
-      className="text-4xl font-bold outline-none px-2 block w-full resize-none overflow-hidden"
+      className="text-4xl font-bold outline-none px-2 block w-full resize-none overflow-hidden dark:bg-background"
     />
   );
 }

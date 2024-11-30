@@ -11,7 +11,6 @@ import Diamond from "@/public/icons/diamond.svg";
 import CheckIcon from "@/public/icons/check.svg";
 import clsx from "clsx";
 import { CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { randomUUID } from "crypto";
 
 export default function HomePage() {
   return (
@@ -129,7 +128,7 @@ export default function HomePage() {
           />
           {[...Array(2)].map((arr, index) => (
             <div
-              key={randomUUID()}
+              key={index}
               className={twMerge(
                 clsx("mt-10 flex flex-nowrap gap-6 self-start", {
                   "flex-row-reverse": index === 1,

@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: ['zhlvgngymsrvfeqiniby.supabase.co'],
+        domains: [
+            'zhlvgngymsrvfeqiniby.supabase.co',
+        ],
         remotePatterns: [
             {
                 protocol: 'https',
