@@ -15,6 +15,8 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
+import { useSupabaseUser } from "@/lib/providers/supabase-user-provider";
+import { UserNav } from "./user-nav";
 
 const routes = [
   { title: "Features", href: "#features" },
@@ -63,6 +65,7 @@ const components: { title: string; href: string; description: string }[] = [
 
 const Header = () => {
   const [path, setPath] = useState<string>("#products");
+  const { user } = useSupabaseUser();
   return (
     <header className="p-4 flex justify-center items-center">
       <Link href="/" className="w-full flex gap-2 justify-left items-center">
@@ -189,14 +192,21 @@ const Header = () => {
         justify-end
       "
       >
-        <Link href={"/login"}>
-          <Button variant="btn-secondary" className=" p-1 hidden sm:block">
-            Login
-          </Button>
-        </Link>
-        <Link href="/signup">
-          <Button className="whitespace-nowrap">Sign Up</Button>
-        </Link>
+        {" "}
+        {user ? (
+          <UserNav user={user} />
+        ) : (
+          <>
+            <Link href={"/login"}>
+              <Button variant="btn-secondary" className=" p-1 hidden sm:block">
+                Login
+              </Button>
+            </Link>
+            <Link href="/signup">
+              <Button className="whitespace-nowrap">Sign Up</Button>
+            </Link>
+          </>
+        )}
       </aside>
     </header>
   );

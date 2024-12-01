@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   const session = liveblocks.prepareSession(`${user.id}`, {
     userInfo: {
       name: data[0].full_name as string,
-      avatar: data[0].avatar_url,
+      avatar: `https://zhlvgngymsrvfeqiniby.supabase.co/storage/v1/object/public/avatars/${data[0].avatar_url}`,
       color: userData.info.color as string,
     },
   });

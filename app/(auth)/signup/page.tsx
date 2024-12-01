@@ -28,6 +28,7 @@ import { actionSignUpUser } from "@/lib/actions/auth-actions";
 const SignUpFormSchema = z
   .object({
     email: z.string().describe("Email").email({ message: "Invalid Email" }),
+    fullName: z.string().describe("Full Name").min(3, "Name is too short"),
     password: z
       .string()
       .describe("Password")
@@ -66,12 +67,25 @@ const SignUp = () => {
   const form = useForm<z.infer<typeof SignUpFormSchema>>({
     mode: "onChange",
     resolver: zodResolver(SignUpFormSchema),
-    defaultValues: { email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      email: "",
+      fullName: "",
+      password: "",
+      confirmPassword: "",
+    },
   });
 
   const isLoading = form.formState.isSubmitting;
-  const onSubmit = async ({ email, password }: z.infer<typeof FormSchema>) => {
-    const { error } = await actionSignUpUser({ email, password });
+  const onSubmit = async ({
+    email,
+    fullName,
+    password,
+  }: z.infer<typeof FormSchema>) => {
+    const { error } = await actionSignUpUser({
+      email,
+      fullName,
+      password,
+    });
     if (error) {
       setSubmitError(error);
       form.reset();
@@ -124,6 +138,19 @@ const SignUp = () => {
                 <FormItem>
                   <FormControl>
                     <Input type="email" placeholder="Email" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              disabled={isLoading}
+              control={form.control}
+              name="fullName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Input type="text" placeholder="Full Name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

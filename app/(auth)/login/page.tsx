@@ -4,7 +4,7 @@ import { useState } from "react";
 import * as z from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormSchema } from "@/lib/types";
+import { LoginSchema } from "@/lib/types";
 import { actionLoginUser } from "@/lib/actions/auth-actions";
 
 import {
@@ -26,8 +26,8 @@ const LoginPage = () => {
   const router = useRouter();
   const [submitError, setSubmitError] = useState("");
 
-  const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+  const form = useForm<z.infer<typeof LoginSchema>>({
+    resolver: zodResolver(LoginSchema),
     mode: "onChange",
     defaultValues: {
       email: "",
@@ -37,7 +37,7 @@ const LoginPage = () => {
 
   const isLoading = form.formState.isSubmitting;
 
-  const onSubmit: SubmitHandler<z.infer<typeof FormSchema>> = async (data) => {
+  const onSubmit: SubmitHandler<z.infer<typeof LoginSchema>> = async (data) => {
     const { error } = await actionLoginUser(data);
     if (error) {
       form.reset();

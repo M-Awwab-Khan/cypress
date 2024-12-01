@@ -35,10 +35,7 @@ function AvatarStack() {
       {/* Your avatar */}
       {currentUser && (
         <div className="relative ml-2">
-          <Avatar
-            src={`https://zhlvgngymsrvfeqiniby.supabase.co/storage/v1/object/public/avatars/${currentUser.info.avatar}`}
-            name="You"
-          />
+          <Avatar src={currentUser.info.avatar} name="You" />
         </div>
       )}
 
@@ -46,11 +43,7 @@ function AvatarStack() {
       <div className="flex">
         {users.map(async ({ connectionId, info }) => {
           return (
-            <Avatar
-              key={connectionId}
-              src={`https://zhlvgngymsrvfeqiniby.supabase.co/storage/v1/object/public/avatars/${info.avatar}`}
-              name={info.name}
-            />
+            <Avatar key={connectionId} src={info.avatar} name={info.name} />
           );
         })}
       </div>

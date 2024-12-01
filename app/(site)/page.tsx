@@ -4,7 +4,7 @@ import AppBanner from "@/public/appBanner.png";
 import Image from "next/image";
 import { CLIENTS, USERS, PRICING_CARDS, PRICING_PLANS } from "@/lib/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import CustomCard from "@/components/landing-page/custom=card";
+import CustomCard from "@/components/landing-page/custom-card";
 import Cal from "@/public/cal.png";
 import { twMerge } from "tailwind-merge";
 import Diamond from "@/public/icons/diamond.svg";
